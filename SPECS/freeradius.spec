@@ -1,6 +1,6 @@
 Summary: High-performance and highly configurable free RADIUS server
 Name: freeradius
-Version: 3.0.1
+Version: 3.0.4
 Release: 6%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Daemons
@@ -23,11 +23,35 @@ Source104: freeradius-tmpfiles.conf
 
 Patch1: freeradius-redhat-config.patch
 Patch2: freeradius-postgres-sql.patch
-Patch3: freeradius-ippool.patch
-Patch4: freeradius-imacros.patch
-Patch5: freeradius-mysql-schema.patch
-Patch6: freeradius-perl.patch
-Patch7: freeradius-rlm_pap-overflow.patch
+Patch3: freeradius-add-disable-openssl-version-check.patch
+Patch4: freeradius-talloc-dummy-request.patch
+Patch5: freeradius-dont-detach-after-perl_parse.patch
+Patch6: freeradius-access-union-consistently.patch
+Patch7: freeradius-dont-truncate-uint64.patch
+Patch8: freeradius-prefix-endian-macros.patch
+Patch9: freeradius-dont-swap-uint128-printing-on-be.patch
+Patch10: freeradius-fix-dhcp-dictionary-loading.patch
+Patch11: freeradius-mention-eap-md5-in-radtest-synopsis.patch
+Patch12: freeradius-add-P-option-to-radtest-synopsis.patch
+Patch13: freeradius-exec-dont-assume-request-presence-when-logging.patch
+Patch14: freeradius-raddb-remove-extra-apostrophe-from-trigger.conf.patch
+Patch15: freeradius-raddb-use-appropriate-module-names-in-traps.patch
+Patch16: freeradius-connection-fall-through-to-global-module-triggers.patch
+Patch17: freeradius-ignore-SIGTERM-when-firing-stop-and-signal.term.patch
+Patch18: freeradius-raddb-update-triggers-in-trigger.conf.patch
+Patch19: freeradius-make-grp-tallo-c-too.patch
+Patch20: freeradius-fix-checks-for-PW_TYPE_FILE_INPUT.patch
+Patch21: freeradius-added-D-option-to-mirror-radclient.patch
+Patch22: freeradius-man-remove-client-attribute-description.patch
+Patch23: freeradius-man-remove-references-to-naslist-and-clients.patch
+Patch24: freeradius-valuepair-don-t-remove-unkown-backslash.patch
+Patch25: freeradius-rad_counter-use-heredoc-for-help-message.patch
+Patch26: freeradius-rad_counter-Refine-help-message.patch
+Patch27: freeradius-dhcpclient-Add-a-short-description-to-help-output.patch
+Patch28: freeradius-raddb-Move-trigger.conf-INCLUDE-before-modules.patch
+Patch29: freeradius-Resolve-to-all-families-on-ip_hton-fallback.patch
+Patch30: freeradius-Don-t-overwrite-ip_hton-af-prefix-in-fr_pton4-6.patch
+Patch31: freeradius-raddb-Comment-on-ipaddr-ipv4addr-ipv6addr-use.patch
 
 %global docdir %{?_pkgdocdir}%{!?_pkgdocdir:%{_docdir}/%{name}-%{version}}
 
@@ -51,7 +75,7 @@ BuildRequires: libyubikey-devel
 BuildRequires: ykclient-devel
 %endif
 
-Requires: openssl
+Requires: openssl >= 1.0.1e-34
 Requires(pre): shadow-utils glibc-common
 Requires(post): systemd-sysv
 Requires(post): systemd-units
@@ -191,6 +215,30 @@ This plugin provides the unixODBC support for the FreeRADIUS server project.
 %patch5 -p1
 %patch6 -p1
 %patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
+%patch18 -p1
+%patch19 -p1
+%patch20 -p1
+%patch21 -p1
+%patch22 -p1
+%patch23 -p1
+%patch24 -p1
+%patch25 -p1
+%patch26 -p1
+%patch27 -p1
+%patch28 -p1
+%patch29 -p1
+%patch30 -p1
+%patch31 -p1
 
 %build
 # Force compile/link options, extra security for network facing daemon
@@ -198,6 +246,7 @@ This plugin provides the unixODBC support for the FreeRADIUS server project.
 
 %configure \
         --libdir=%{_libdir}/freeradius \
+        --disable-openssl-version-check \
         --with-udpfromto \
         --with-threads \
         --with-docdir=%{docdir} \
@@ -212,7 +261,9 @@ This plugin provides the unixODBC support for the FreeRADIUS server project.
         --without-rlm_sql_iodbc \
         --without-rlm_sql_firebird \
         --without-rlm_sql_db2 \
-        --without-rlm_sql_oracle
+        --without-rlm_sql_oracle \
+        --without-rlm_rest \
+        --without-rlm_unbound
 
 make
 
@@ -246,17 +297,24 @@ rm -f $RPM_BUILD_ROOT/%{_sysconfdir}/raddb/certs/serial*
 rm -f $RPM_BUILD_ROOT/%{_sysconfdir}/raddb/certs/dh
 rm -f $RPM_BUILD_ROOT/%{_sysconfdir}/raddb/certs/random
 
-rm -f $RPM_BUILD_ROOT/%{_mandir}/man1/radeapclient.1
+# install SNMP MIB files
+mkdir -p $RPM_BUILD_ROOT%{_datadir}/snmp/mibs/
+install -m 644 mibs/*RADIUS*.txt $RPM_BUILD_ROOT%{_datadir}/snmp/mibs/
 
 rm -f $RPM_BUILD_ROOT/usr/sbin/rc.radiusd
+rm -f $RPM_BUILD_ROOT/usr/bin/rbmonkey
 rm -rf $RPM_BUILD_ROOT/%{_libdir}/freeradius/*.a
 rm -rf $RPM_BUILD_ROOT/%{_libdir}/freeradius/*.la
 
 rm -rf $RPM_BUILD_ROOT/etc/raddb/mods-config/sql/main/mssql
 
 rm -rf $RPM_BUILD_ROOT/etc/raddb/mods-config/sql/ippool/oracle
+rm -rf $RPM_BUILD_ROOT/etc/raddb/mods-config/sql/ippool-dhcp/oracle
 rm -rf $RPM_BUILD_ROOT/etc/raddb/mods-config/sql/main/oracle
 
+rm $RPM_BUILD_ROOT/%{_sysconfdir}/raddb/mods-available/unbound
+rm $RPM_BUILD_ROOT/%{_sysconfdir}/raddb/mods-config/unbound/default.conf
+rm $RPM_BUILD_ROOT/%{_sysconfdir}/raddb/mods-available/couchbase
 
 # remove unsupported config files
 rm -f $RPM_BUILD_ROOT/%{_sysconfdir}/raddb/experimental.conf
@@ -336,6 +394,8 @@ exit 0
 %dir %attr(755,root,radiusd) /etc/raddb
 %defattr(-,root,radiusd)
 /etc/raddb/README.rst
+%attr(640,root,radiusd) %config(noreplace) /etc/raddb/panic.gdb
+
 %attr(644,root,radiusd) %config(noreplace) /etc/raddb/dictionary
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/clients.conf
 
@@ -402,6 +462,7 @@ exit 0
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/sites-available/copy-acct-to-home-server
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/sites-available/buffered-sql
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/sites-available/tls
+%attr(640,root,radiusd) %config(noreplace) /etc/raddb/sites-available/channel_bindings
 
 # sites-enabled
 # symlink: /etc/raddb/sites-enabled/xxx -> ../sites-available/xxx
@@ -465,6 +526,7 @@ exit 0
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/sqlippool
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/sradutmp
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/unix
+%attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/unpack
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/utf8
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/wimax
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/yubikey
@@ -500,6 +562,7 @@ exit 0
 %config(missingok) /etc/raddb/mods-enabled/soh
 %config(missingok) /etc/raddb/mods-enabled/sradutmp
 %config(missingok) /etc/raddb/mods-enabled/unix
+%config(missingok) /etc/raddb/mods-enabled/unpack
 %config(missingok) /etc/raddb/mods-enabled/utf8
 
 # policy
@@ -508,6 +571,7 @@ exit 0
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/policy.d/canonicalization
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/policy.d/control
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/policy.d/cui
+%attr(640,root,radiusd) %config(noreplace) /etc/raddb/policy.d/debug
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/policy.d/dhcp
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/policy.d/eap
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/policy.d/filter
@@ -585,6 +649,7 @@ exit 0
 %{_libdir}/freeradius/rlm_sqlippool.so
 %{_libdir}/freeradius/rlm_sql_null.so
 %{_libdir}/freeradius/rlm_unix.so
+%{_libdir}/freeradius/rlm_unpack.so
 %{_libdir}/freeradius/rlm_utf8.so
 %{_libdir}/freeradius/rlm_wimax.so
 %{_libdir}/freeradius/rlm_yubikey.so
@@ -616,6 +681,9 @@ exit 0
 %doc %{_mandir}/man8/radmin.8.gz
 %doc %{_mandir}/man8/radrelay.8.gz
 
+# MIB files
+%{_datadir}/snmp/mibs/*RADIUS*.txt
+
 %files doc
 
 %doc %{docdir}/
@@ -626,13 +694,13 @@ exit 0
 
 # utils man pages
 %doc %{_mandir}/man1/radclient.1.gz
+%doc %{_mandir}/man1/radeapclient.1.gz
 %doc %{_mandir}/man1/radlast.1.gz
 %doc %{_mandir}/man1/radtest.1.gz
 %doc %{_mandir}/man1/radwho.1.gz
 %doc %{_mandir}/man1/radzap.1.gz
 %doc %{_mandir}/man1/smbencrypt.1.gz
 %doc %{_mandir}/man5/checkrad.5.gz
-%doc %{_mandir}/man8/radconf2xml.8.gz
 %doc %{_mandir}/man8/radcrypt.8.gz
 %doc %{_mandir}/man8/radsniff.8.gz
 %doc %{_mandir}/man8/radsqlrelay.8.gz
@@ -649,13 +717,14 @@ exit 0
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/perl
 
 %dir %attr(750,root,radiusd) /etc/raddb/mods-config/perl
-/etc/raddb/mods-config/perl/example.pl
+%attr(640,root,radiusd) /etc/raddb/mods-config/perl/example.pl
 
 %{_libdir}/freeradius/rlm_perl.so
 
 %files python
 %dir %attr(750,root,radiusd) /etc/raddb/mods-config/python
 /etc/raddb/mods-config/python/example.py*
+/etc/raddb/mods-config/python/radiusd.py*
 %{_libdir}/freeradius/rlm_python.so
 
 %files mysql
@@ -675,6 +744,7 @@ exit 0
 
 %dir %attr(750,root,radiusd) /etc/raddb/mods-config/sql/ippool-dhcp/mysql
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-config/sql/ippool-dhcp/mysql/queries.conf
+%attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-config/sql/ippool-dhcp/mysql/schema.sql
 
 %dir %attr(750,root,radiusd) /etc/raddb/mods-config/sql/main/mysql
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-config/sql/main/mysql/setup.sql
@@ -737,6 +807,7 @@ exit 0
 
 %dir %attr(750,root,radiusd) /etc/raddb/mods-config/sql/ippool-dhcp/sqlite
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-config/sql/ippool-dhcp/sqlite/queries.conf
+%attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-config/sql/ippool-dhcp/sqlite/schema.sql
 
 %dir %attr(750,root,radiusd) /etc/raddb/mods-config/sql/main/sqlite
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-config/sql/main/sqlite/queries.conf
@@ -752,6 +823,92 @@ exit 0
 %{_libdir}/freeradius/rlm_sql_unixodbc.so
 
 %changelog
+* Fri Dec 26 2014 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.4-6
+- Don't remove backslash from unknown escape sequences in LDAP values.
+  Resolves: Bug#1173526
+- Improve dhcpclient and rad_counter online help.
+  Resolves: Bug#1146966
+- raddb: Move trigger.conf INCLUDE before modules, making it easier to refer
+  to trigger variables from module configurations.
+  Resolves: Bug#1155961
+- Fix ipaddr option fallback onto ipv6.
+  Resolves: Bug#1168868
+- raddb: Comment on ipaddr/ipv4addr/ipv6addr use.
+  Resolves: Bug#1168247
+
+* Tue Dec 09 2014 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.4-5
+- Disable rlm_rest building explicitly to avoid unintended builds on some
+  architectures breaking RPM build.
+  Resolves: Bug#1162156
+- Add -D option support to dhcpclient.
+  Related: Bug#1146939
+- Don't install rbmonkey - a test tool only useful to developers.
+  Related: Bug#1146966
+- Update clients(5) man page
+  Resolves: Bug#1147464
+
+* Thu Oct 30 2014 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.4-4
+- Fix possible group info corruption/segfault in rlm_unix' fr_getgrnam.
+- Fix file configuration item parsing.
+
+* Wed Oct 29 2014 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.4-3
+- Fix a number of trigger issues.
+  Resolves: Bug#1110407 radiusd doesn't send snmp trap after "radmin -e 'hup
+                        files'"
+  Resolves: Bug#1110414 radiusd doesn't send snmp trap when sql connection is
+                        opened,closed or fail
+  Resolves: Bug#1110186 radiusd doesn't send snmp trap when ldap connection
+                        fails/opens/closes
+  Resolves: Bug#1109164 snmp trap messages send by radiusd are inconsistent
+                        and incomplete
+- Fix two omissions from radtest manpage.
+  Resolves: Bug#1146898 'eap-md5' value is missing in -t option in SYNOPSIS
+                        of radtest man page
+  Resolves: Bug#1114669 Missing -P option in radtest manpage
+- Disable OpenSSL version checking to avoid the need to edit radiusd.conf to
+  confirm heartbleed is fixed.
+  Resolves: Bug#1155070 FreeRADIUS doesn't start after upgrade due to failing
+                        OpenSSL version check
+
+* Mon Oct  6 2014 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.4-2
+- Fix abort on home server triggers.
+  Resolves: Bug#1113509 radiusd aborts when it has no proxy response with active
+                        snmp traps
+- Fix segfault upon example.pl read failure.
+  Resolves: Bug#1146403 radiusd segfaults when file for perl module has
+                        wrong permissions
+- Fix example.pl permissions.
+  Resolves: Bug#1146406 /etc/raddb/mods-config/perl/example.pl has wrong
+                        permissions and radiusd fails to start
+- Fix integer handling in various cases.
+  Resolves: Bug#1146441 upstream test suite fails
+- Fix dhcpclient's dictionary.dhcp loading.
+  Resolves: Bug#1146939 dhcpclient lookups dictionary.dhcp file in wrong
+                        location
+
+* Mon Sep 15 2014 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.4-1
+- Upgrade to upstream 3.0.4 release.
+  See upstream ChangeLog for details (in freeradius-doc subpackage).
+
+* Mon Sep  8 2014 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.4-0.1.rc2
+- Upgrade to upstream 3.0.4-rc2 release.
+  See upstream ChangeLog for details (in freeradius-doc subpackage).
+- Add installation of SNMP MIB files.
+- Resolves: Bug#1036562 Missing doc page for kerberos module
+- Resolves: Bug#1099625 Default message digest defaults to sha1
+- Resolves: Bug#1109159 missing mib files in freeradius package
+- Resolves: Bug#1113010 radiusd doesn't send snmp trap when max_threads value
+                        is reached
+- Resolves: Bug#1114669 Missing -P option in radtest manpage
+- Resolves: Bug#1115128 radisud can't start if proto = udp is specified
+- Resolves: Bug#1115134 radiusd aborts after 'Access-Request' when listens on
+                        TCP port
+- Resolves: Bug#1115137 radiusd listens on udp port even if proto = tcp is
+                        specified
+- Resolves: Bug#1126725 radiusd silently fails when start_servers is higher
+                        than max_servers
+- Resolves: Bug#1135446 Radeapclient is not available
+
 * Thu Feb 27 2014 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.1-6
 - Fix CVE-2014-2015 "freeradius: stack-based buffer overflow flaw in rlm_pap
   module"
