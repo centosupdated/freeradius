@@ -1,7 +1,7 @@
 Summary: High-performance and highly configurable free RADIUS server
 Name: freeradius
 Version: 3.0.4
-Release: 6%{?dist}
+Release: 7%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Daemons
 URL: http://www.freeradius.org/
@@ -52,6 +52,7 @@ Patch28: freeradius-raddb-Move-trigger.conf-INCLUDE-before-modules.patch
 Patch29: freeradius-Resolve-to-all-families-on-ip_hton-fallback.patch
 Patch30: freeradius-Don-t-overwrite-ip_hton-af-prefix-in-fr_pton4-6.patch
 Patch31: freeradius-raddb-Comment-on-ipaddr-ipv4addr-ipv6addr-use.patch
+Patch32: freeradius-Rename-lt_-symbols-to-fr_.patch
 
 %global docdir %{?_pkgdocdir}%{!?_pkgdocdir:%{_docdir}/%{name}-%{version}}
 
@@ -239,6 +240,7 @@ This plugin provides the unixODBC support for the FreeRADIUS server project.
 %patch29 -p1
 %patch30 -p1
 %patch31 -p1
+%patch32 -p1
 
 %build
 # Force compile/link options, extra security for network facing daemon
@@ -823,6 +825,10 @@ exit 0
 %{_libdir}/freeradius/rlm_sql_unixodbc.so
 
 %changelog
+* Mon Nov 14 2016 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.4-7
+- Rename lt_ symbols to fr_ to avoid clashes with libltdl.
+  Resolves: Bug#1394787
+
 * Fri Dec 26 2014 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.4-6
 - Don't remove backslash from unknown escape sequences in LDAP values.
   Resolves: Bug#1173526
