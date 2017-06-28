@@ -1,7 +1,7 @@
 Summary: High-performance and highly configurable free RADIUS server
 Name: freeradius
 Version: 3.0.4
-Release: 7%{?dist}
+Release: 8%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Daemons
 URL: http://www.freeradius.org/
@@ -53,6 +53,8 @@ Patch29: freeradius-Resolve-to-all-families-on-ip_hton-fallback.patch
 Patch30: freeradius-Don-t-overwrite-ip_hton-af-prefix-in-fr_pton4-6.patch
 Patch31: freeradius-raddb-Comment-on-ipaddr-ipv4addr-ipv6addr-use.patch
 Patch32: freeradius-Rename-lt_-symbols-to-fr_.patch
+Patch33: freeradius-disable-internal-OpenSSL-cache.patch
+Patch34: freeradius-set-S_IWUSER-when-creating-the-file.patch
 
 %global docdir %{?_pkgdocdir}%{!?_pkgdocdir:%{_docdir}/%{name}-%{version}}
 
@@ -241,6 +243,8 @@ This plugin provides the unixODBC support for the FreeRADIUS server project.
 %patch30 -p1
 %patch31 -p1
 %patch32 -p1
+%patch33 -p1
+%patch34 -p1
 
 %build
 # Force compile/link options, extra security for network facing daemon
@@ -825,6 +829,11 @@ exit 0
 %{_libdir}/freeradius/rlm_sql_unixodbc.so
 
 %changelog
+* Thu Jun 15 2017 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.4-8
+- Disable internal OpenSSL cache and fix session cache file permissions.
+  Resolves: Bug#1459131 CVE-2017-9148 freeradius: TLS resumption
+                        authentication bypass
+
 * Mon Nov 14 2016 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.4-7
 - Rename lt_ symbols to fr_ to avoid clashes with libltdl.
   Resolves: Bug#1394787
