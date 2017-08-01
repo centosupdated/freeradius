@@ -31,16 +31,8 @@
 	missingok
 	compress
 	postrotate
-		/sbin/service radiusd reload
+		/usr/bin/systemctl reload-or-try-restart radiusd
 	endscript
-}
-
-/var/log/radius/radutmp {
-	monthly
-	rotate 4
-	create
-	compress
-	missingok
 }
 
 /var/log/radius/radwtmp {
