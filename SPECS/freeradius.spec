@@ -1,7 +1,7 @@
 Summary: High-performance and highly configurable free RADIUS server
 Name: freeradius
 Version: 3.0.13
-Release: 9%{?dist}
+Release: 10%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Daemons
 URL: http://www.freeradius.org/
@@ -37,6 +37,7 @@ Patch13: freeradius-FR-GV-303-do-memchr-of-end-p-not-q-p.patch
 Patch14: freeradius-FR-GV-304-check-for-option-overflowing-the-packet.patch
 Patch15: freeradius-FR-GV-201-check-input-output-length-in-make_secret.patch
 Patch16: freeradius-Fix-double-free-in-rlm_sql-acct_redundant.patch
+Patch17: freeradius-EAP-PWD-curve-handling.patch
 
 %global docdir %{?_pkgdocdir}%{!?_pkgdocdir:%{_docdir}/%{name}-%{version}}
 
@@ -209,6 +210,7 @@ This plugin provides the unixODBC support for the FreeRADIUS server project.
 %patch14 -p1
 %patch15 -p1
 %patch16 -p1
+%patch17 -p1
 
 %build
 # Force compile/link options, extra security for network facing daemon
@@ -809,6 +811,10 @@ exit 0
 %{_libdir}/freeradius/rlm_sql_unixodbc.so
 
 %changelog
+* Thu Apr 25 2019 Alexander Scheel <ascheel@redhat.com> - 3.0.13-10
+- Fixes two EAP-PWD security issues
+  Resolves: bz#1699413 authentication bypass with an invalid curve attack
+
 * Thu Feb 22 2018 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.13-9
 - Fix double free in rlm_sql acct_redundant
   Resolves: Bug#1551069 Radius service crashes with "Bad talloc magic value -
