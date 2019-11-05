@@ -9,7 +9,7 @@
 Summary: High-performance and highly configurable free RADIUS server
 Name: freeradius
 Version: 3.0.17
-Release: 4%{?dist}
+Release: 6%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Daemons
 URL: http://www.freeradius.org/
@@ -37,6 +37,7 @@ Patch5: freeradius-OpenSSL-HMAC-MD5.patch
 Patch6: freeradius-OpenSSL-HMAC-SHA1.patch
 Patch7: freeradius-python2-shebangs.patch
 Patch8: freeradius-EAP-PWD-curve-handling.patch
+Patch9: freeradius-listen-ipv6-fix.patch
 
 %global docdir %{?_pkgdocdir}%{!?_pkgdocdir:%{_docdir}/%{name}-%{version}}
 
@@ -223,6 +224,7 @@ This plugin provides the REST support for the FreeRADIUS server project.
 %patch6 -p1
 %patch7 -p1
 %patch8 -p1
+%patch9 -p1
 
 %build
 # Force compile/link options, extra security for network facing daemon
@@ -850,9 +852,18 @@ exit 0
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/rest
 
 %changelog
+* Fri Jun 14 2019 Alexander Scheel <ascheel@redhat.com> - 3.0.17-6
+- Fix handling of IPv6-only hostnames with listen.ipaddr
+  Resolves: bz#1685546
+
+* Fri Jun 14 2019 Alexander Scheel <ascheel@redhat.com> - 3.0.17-5
+- Fix possible privilege escalation due to insecure logrotate configuration
+  Resolves: bz#1719369
+
 * Fri Dec 14 2018 Alexander Scheel <ascheel@redhat.com> - 3.0.17-4
 - Fixes two EAP-PWD security issues
-  Resolves: bz#1699416 authentication bypass with an invalid curve attack
+  Resolves: bz#1699417 authentication bypass with an invalid curve attack
+  Resolves: bz#1699421 fake authentication using reflection
 
 * Fri Dec 14 2018 Alexander Scheel <ascheel@redhat.com> - 3.0.17-2
 - Updates radiusd.service to start after network-online.target
