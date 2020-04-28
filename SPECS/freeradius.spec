@@ -9,7 +9,7 @@
 Summary: High-performance and highly configurable free RADIUS server
 Name: freeradius
 Version: 3.0.17
-Release: 6%{?dist}
+Release: 7%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Daemons
 URL: http://www.freeradius.org/
@@ -38,6 +38,8 @@ Patch6: freeradius-OpenSSL-HMAC-SHA1.patch
 Patch7: freeradius-python2-shebangs.patch
 Patch8: freeradius-EAP-PWD-curve-handling.patch
 Patch9: freeradius-listen-ipv6-fix.patch
+Patch10: freeradius-EAP-PWD-information-leak-10-iterations.patch
+
 
 %global docdir %{?_pkgdocdir}%{!?_pkgdocdir:%{_docdir}/%{name}-%{version}}
 
@@ -164,7 +166,8 @@ Obsoletes: %{name}-python < %{version}-%{release}
 
 %description -n python2-freeradius
 This plugin provides the Python support for the FreeRADIUS server project.
-%endif # with python2
+# endif: with python2
+%endif
 
 %package mysql
 Summary: MySQL support for freeradius
@@ -225,6 +228,7 @@ This plugin provides the REST support for the FreeRADIUS server project.
 %patch7 -p1
 %patch8 -p1
 %patch9 -p1
+%patch10 -p1
 
 %build
 # Force compile/link options, extra security for network facing daemon
@@ -751,7 +755,8 @@ exit 0
 /etc/raddb/mods-config/python/example.py*
 /etc/raddb/mods-config/python/radiusd.py*
 %{_libdir}/freeradius/rlm_python.so
-%endif # with python2
+# endif: with python2
+%endif
 
 %files mysql
 %dir %attr(750,root,radiusd) /etc/raddb/mods-config/sql/counter/mysql
@@ -852,6 +857,10 @@ exit 0
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/rest
 
 %changelog
+* Fri Nov 22 2019 Alexander Scheel <ascheel@redhat.com> - 3.0.17-7
+- Fix information leak due to aborting when needing more than 10 iterations
+  Resolves: bz#1751797
+
 * Fri Jun 14 2019 Alexander Scheel <ascheel@redhat.com> - 3.0.17-6
 - Fix handling of IPv6-only hostnames with listen.ipaddr
   Resolves: bz#1685546
