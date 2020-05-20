@@ -1,7 +1,7 @@
 Summary: High-performance and highly configurable free RADIUS server
 Name: freeradius
 Version: 3.0.13
-Release: 10%{?dist}
+Release: 15%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Daemons
 URL: http://www.freeradius.org/
@@ -38,6 +38,11 @@ Patch14: freeradius-FR-GV-304-check-for-option-overflowing-the-packet.patch
 Patch15: freeradius-FR-GV-201-check-input-output-length-in-make_secret.patch
 Patch16: freeradius-Fix-double-free-in-rlm_sql-acct_redundant.patch
 Patch17: freeradius-EAP-PWD-curve-handling.patch
+Patch18: freeradius-CVE-2019-13456-10-iterations.patch
+Patch19: freeradius-paircompare-attribute-reference.patch
+Patch20: freeradius-no-cleartext-password.patch
+Patch21: freeradius-correct-receiving-multiple-packets.patch
+Patch22: freeradius-CVE-2019-17185-DoS-multithreaded-BN-CTX.patch
 
 %global docdir %{?_pkgdocdir}%{!?_pkgdocdir:%{_docdir}/%{name}-%{version}}
 
@@ -211,6 +216,11 @@ This plugin provides the unixODBC support for the FreeRADIUS server project.
 %patch15 -p1
 %patch16 -p1
 %patch17 -p1
+%patch18 -p1
+%patch19 -p1
+%patch20 -p1
+%patch21 -p1
+%patch22 -p1
 
 %build
 # Force compile/link options, extra security for network facing daemon
@@ -811,9 +821,31 @@ exit 0
 %{_libdir}/freeradius/rlm_sql_unixodbc.so
 
 %changelog
+* Thu Apr 16 2020 Alexander Scheel <ascheel@redhat.com> - 3.0.13-15
+- Fixes EAP-PWD: DoS issues due to multithreaded BN_CTX access
+  Resolves: bz#1818808
+
+  * Fri Feb 7 2020 Alexander Scheel <ascheel@redhat.com> - 3.0.13-14
+- Fixes receiving of multiple RADIUS packets under load
+  Resolves: bz#1630684
+
+* Fri Feb 7 2020 Alexander Scheel <ascheel@redhat.com> - 3.0.13-13
+- Fixes logging of cleartext pap password
+  Resolves: bz#1677435
+
+* Fri Feb 7 2020 Alexander Scheel <ascheel@redhat.com> - 3.0.13-12
+- Fixes paircompare with attribute references and expansions
+  Resolves: bz#1592741
+
+* Tue Feb 4 2020 Alexander Scheel <ascheel@redhat.com> - 3.0.13-11
+- Fixes logrotate, EAP-PWD vulnerability
+  Resolves: bz#1719368 privilege escalation due to insecure logrotate configuration
+  Resolves: bz#1751796 eap-pwd: Information leak due to aborting when needing more than 10 iterations
+
 * Thu Apr 25 2019 Alexander Scheel <ascheel@redhat.com> - 3.0.13-10
 - Fixes two EAP-PWD security issues
-  Resolves: bz#1699413 authentication bypass with an invalid curve attack
+  Resolves: bz#1699414 authentication bypass with an invalid curve attack
+  Resolves: bz#1699419 fake authentication using reflection
 
 * Thu Feb 22 2018 Nikolai Kondrashov <Nikolai.Kondrashov@redhat.com> - 3.0.13-9
 - Fix double free in rlm_sql acct_redundant
