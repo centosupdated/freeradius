@@ -14,6 +14,7 @@
 	nocreate
 	missingok
 	compress
+	su radiusd radiusd
 }
 
 /var/log/radius/checkrad.log {
@@ -22,6 +23,7 @@
 	create
 	missingok
 	compress
+	su radiusd radiusd
 }
 
 /var/log/radius/radius.log {
@@ -33,6 +35,7 @@
 	postrotate
 		/usr/bin/systemctl reload-or-try-restart radiusd
 	endscript
+	su radiusd radiusd
 }
 
 /var/log/radius/radwtmp {
@@ -41,11 +44,13 @@
 	create
 	compress
 	missingok
+	su radiusd radiusd
 }
 /var/log/radius/sqltrace.sql {
-        monthly
-        rotate 4
-        create
-        compress
-        missingok
+	monthly
+	rotate 4
+	create
+	compress
+	missingok
+	su radiusd radiusd
 }
