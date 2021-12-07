@@ -1,7 +1,7 @@
 Summary: High-performance and highly configurable free RADIUS server
 Name: freeradius
 Version: 3.0.21
-Release: 20%{?dist}
+Release: 21%{?dist}
 License: GPLv2+ and LGPLv2+
 URL: http://www.freeradius.org/
 
@@ -851,6 +851,10 @@ exit 0
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/rest
 
 %changelog
+* Mon Sep 27 2021 Antonio Torres <antorres@redhat.com> - 3.0.21-21
+- Move FR's systemd unit PID file from /var/run to /run
+  Related: rhbz#2006368
+
 * Thu Aug 19 2021 Antonio Torres <antorres@redhat.com> - 3.0.21-20
 - Rebuild to pick up new build flags from redhat-rpm-config
   Related: rhbz#1984652
