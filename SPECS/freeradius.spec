@@ -9,7 +9,7 @@
 Summary: High-performance and highly configurable free RADIUS server
 Name: freeradius
 Version: 3.0.20
-Release: 11%{?dist}
+Release: 12%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Daemons
 URL: http://www.freeradius.org/
@@ -896,13 +896,17 @@ exit 0
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/rest
 
 %changelog
-* Fri Dec 10 2021 Antonio Torres <antorres@redhat.com> - 3.0.20-11
+* Thu Dec 9 2021 Antonio Torres <antorres@redhat.com> - 3.0.20-12
 - Fix segfault when home_server is null
-  Resolves: bz#2031168
+  Resolves: bz#2030173
 
-* Tue Nov 23 2021 Antonio Torres <antorres@redhat.com> - 3.0.20-10
+* Thu Nov 18 2021 Antonio Torres <antorres@redhat.com> - 3.0.20-11
 - Fix unterminated strings in SQL queries
-  Resolves: bz#2025888
+  Resolves: bz#2021247
+
+* Fri Nov 12 2021 Antonio Torres <antorres@redhat.com> - 3.0.20-10
+- Rebuild to pick up latest json-c
+  Resolves: bz#2021818
 
 * Tue Aug 03 2021 Antonio Torres <antorres@redhat.com> - 3.0.20-9
 - radiusd.service: don't fail if bootstrap script is not present
