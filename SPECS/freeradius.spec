@@ -1,7 +1,7 @@
 Summary: High-performance and highly configurable free RADIUS server
 Name: freeradius
 Version: 3.0.21
-Release: 34%{?dist}
+Release: 37%{?dist}
 License: GPLv2+ and LGPLv2+
 URL: http://www.freeradius.org/
 
@@ -30,6 +30,8 @@ Patch6: freeradius-Fix-resource-hard-limit-error.patch
 Patch7: freeradius-ldap-infinite-timeout-on-starttls.patch
 Patch8: freeradius-Backport-OpenSSL3-fixes.patch
 Patch9: freeradius-bootstrap-pass-noenc-to-certificate-generation.patch
+Patch10: freeradius-fix-crash-unknown-eap-sim.patch
+Patch11: freeradius-fix-crash-on-invalid-abinary-data.patch
 
 %global docdir %{?_pkgdocdir}%{!?_pkgdocdir:%{_docdir}/%{name}-%{version}}
 
@@ -218,6 +220,8 @@ This plugin provides the REST support for the FreeRADIUS server project.
 %patch7 -p1
 %patch8 -p1
 %patch9 -p1
+%patch10 -p1
+%patch11 -p1
 
 %build
 # Force compile/link options, extra security for network facing daemon
@@ -858,6 +862,20 @@ EOF
 %attr(640,root,radiusd) %config(noreplace) /etc/raddb/mods-available/rest
 
 %changelog
+* Wed Dec 14 2022 Antonio Torres <antorres@redhat.com> - 3.0.21-37
+- Fix defect found by covscan
+  Resolves: #2151705
+
+* Fri Dec 09 2022 Antonio Torres <antorres@redhat.com> - 3.0.21-36
+- Fix multiple CVEs
+  Resolves: #2151705
+  Resolves: #2151703
+  Resolves: #2151707
+
+* Fri Sep 16 2022 Antonio Torres <antorres@redhat.com> - 3.0.21-35
+- Rebuild to add subpackages to CRB report
+  Resolves: #2126380
+
 * Wed Jun 29 2022 Antonio Torres <antorres@redhat.com> - 3.0.21-34
 - Use GID / UID 95 as it's reserved for FreeRADIUS (https://pagure.io/setup/blob/07f8debf03dfb0e5ed36051c13c86c8cd00cd241/f/uidgid#_107)
   Resolves: #2095403
